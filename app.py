@@ -1,34 +1,24 @@
-from flask import Flask, jsonify
+#Example-1
+from transformers import pipeline
 
-app = Flask(__name__)
+pipe = pipeline(
+    "text-generation",
+    model="Qwen/Qwen2.5-0.5C-Instruct",
+    device_map="auto"
+)
 
-# Home route
-@app.route("/")
-def home():
-    return "Welcome to My DevOps Application!"
+messages = [
+    {
+        "role": "user",
+        "content": "Explain Python functions with examples."
+    }
+]
 
-# About route
-@app.route("/about")
-def about():
-    return "This is a sample Flask application running inside Docker."
+output = pipe(
+    messages,
+    max_new_tokens=2000,
+    do_sample=True,
+    temperature=0.9
+)
 
-# Health check route
-@app.route("/health")
-def health():
-    return jsonify({
-        "status": "healthy",
-        "application": "Flask App",
-        "version": "1.0"
-    })
-
-# User route
-@app.route("/user")
-def user():
-    return jsonify({
-        "name": "Kalpesh",
-        "role": "Cloud and DevOps Engineer",
-        "skills": ["AWS", "Docker", "Terraform", "Kubernetes"]
-    })
-
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=False)
+print(output[0]["generated_text"][-1]["content"])
